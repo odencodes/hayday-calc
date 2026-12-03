@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="th">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#6b3d1c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>คำนวณเหรียญ by BB</title>
+<!-- ฟอนต์ Mitr (ถ้าออฟไลน์จะใช้ฟอนต์ของเครื่องแทน) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="css/style.css" />
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span>
+    <span class="cloud c2"></span>
+    <span class="cloud c3"></span>
+  </div>
+
+  <!-- ===== Header (ไม้) ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="17" fill="#ffcf2e" stroke="#a8650c" stroke-width="3" />
+          <circle cx="24" cy="24" r="11.5" fill="none" stroke="#d98b0b" stroke-width="2.5" />
+          <path d="M24 16.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#fff4b8" stroke="#a8650c" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span class="logo-dot"></span>
+      </div>
+      <div class="brand">
+        <h1>คำนวณเหรียญ by BB</h1>
+        <p>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="#6fd64a" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M12 13C12 8 8 5 3 5c0 5 4 8 9 8zM12 11c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#6fd64a"/></svg>
+          คำนวณรอบแหวน &amp; เหรียญทองในฟาร์ม
+        </p>
+      </div>
+      <button type="button" id="settingsBtn" class="wood-btn press3d" aria-expanded="false" aria-controls="basePanel" onclick="toggleSettings()">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d9534f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
+        </svg>
+        <span class="long">ตั้งค่าเงื่อนไข</span><span class="short">ตั้งค่า</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== เงื่อนไขปัจจุบัน ===== -->
+    <button type="button" class="cond-bar" onclick="toggleSettings(true)" aria-label="แก้ไขเงื่อนไข">
+      <span class="cond-tag">เงื่อนไขปัจจุบัน</span>
+      <span class="cond-text num">
+        แหวน <u id="condRings">100</u> วง
+        <span class="arrow">➔</span> วน 1 รอบ
+        <span class="arrow">➔</span> ได้ <u id="condCoins" class="green">82,440</u> เหรียญ
+      </span>
+      <span class="cond-avg num">เฉลี่ย <b id="condAvg">824.40</b> เหรียญ / แหวน 1 วง</span>
+    </button>
+
+    <!-- ===== ตั้งค่าเงื่อนไข ===== -->
+    <section id="basePanel" class="card card-pad hidden">
+      <div class="card-title">
+        <span class="ico ico-red">⚙</span>
+        <h2>ตั้งค่าเงื่อนไขต่อ 1 รอบ</h2>
+      </div>
+      <div class="grid-2">
+        <div>
+          <label for="baseRings" class="label">แหวนต่อรอบ (วง)</label>
+          <input type="text" id="baseRings" class="input" inputmode="numeric" autocomplete="off" value="100" oninput="handleNumberInput(this, updateAll)" />
+        </div>
+        <div>
+          <label for="baseCoins" class="label">กำไรต่อรอบ (เหรียญ)</label>
+          <input type="text" id="baseCoins" class="input" inputmode="numeric" autocomplete="off" value="82,440" oninput="handleNumberInput(this, updateAll)" />
+        </div>
+      </div>
+      <div class="base-foot">
+        <p class="muted">ส่วนต่างราคาขาย 825 vs 1 (824.4 × 100)</p>
+        <div class="base-actions">
+          <button type="button" class="chip-btn press3d" onclick="resetBaseSettings()">รีเซ็ต</button>
+          <button type="button" class="chip-btn is-gold press3d" onclick="toggleSettings(false)">เสร็จ</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ===== แท็บโหมด ===== -->
+    <div class="modes" role="tablist">
+      <button type="button" id="tabTarget" class="mode-btn press3d" role="tab" aria-selected="true" onclick="switchMode('target')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#e0421f" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.5" fill="#e0421f"/></svg>
+        <span class="long">คำนวณจากเป้าหมายเหรียญ</span><span class="short">จากเป้าเหรียญ</span>
+      </button>
+      <button type="button" id="tabReverse" class="mode-btn press3d" role="tab" aria-selected="false" onclick="switchMode('reverse')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#2f9e44" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 11a8 8 0 00-14.6-4.5L4 8"/><path d="M4 3v5h5"/><path d="M4 13a8 8 0 0014.6 4.5L20 16"/><path d="M20 21v-5h-5"/></svg>
+        <span class="long">คำนวณจากจำนวนรอบ / แหวน</span><span class="short">จากรอบ / แหวน</span>
+      </button>
+    </div>
+
+    <!-- ===== โหมด 1: เป้าหมายเหรียญ ===== -->
+    <section id="sectionTarget" class="stack">
+      <div class="card card-pad">
+        <label for="targetCoins" class="card-title">
+          <span class="ico ico-coin">$</span>
+          <span class="h2">กรอกจำนวนเหรียญที่ต้องการ</span>
+        </label>
+        <div class="input-wrap">
+          <input type="text" id="targetCoins" class="input input-big" inputmode="numeric" autocomplete="off" enterkeyhint="done" value="3,000,000" oninput="handleNumberInput(this, calculateTarget)" />
+          <button type="button" class="input-clear" onclick="clearTarget()" aria-label="ล้างค่า">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18" /></svg>
+          </button>
+        </div>
+        <p class="sub-label">เลือกเป้าหมายเหรียญด่วน:</p>
+        <div id="presetChips" class="presets">
+          <button type="button" class="chip-btn press3d" data-amount="500000" onclick="setTargetPreset(500000)">5 แสน</button>
+          <button type="button" class="chip-btn press3d" data-amount="1000000" onclick="setTargetPreset(1000000)">1 ล้าน</button>
+          <button type="button" class="chip-btn press3d" data-amount="3000000" onclick="setTargetPreset(3000000)">3 ล้าน</button>
+          <button type="button" class="chip-btn press3d" data-amount="5000000" onclick="setTargetPreset(5000000)">5 ล้าน</button>
+          <button type="button" class="chip-btn press3d" data-amount="10000000" onclick="setTargetPreset(10000000)">10 ล้าน</button>
+        </div>
+      </div>
+
+      <div class="results">
+        <span class="connector" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </span>
+
+        <div class="stat">
+          <div class="stat-head">
+            <span>ต้องวนทั้งหมด (ปัดเต็มรอบ)</span>
+            <span class="badge badge-green">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M20 12a8 8 0 11-2.3-5.7"/><path d="M20 4v5h-5"/></svg>
+            </span>
+          </div>
+          <p class="stat-num green num"><span id="resUpLoops">37</span><span class="unit">รอบ</span></p>
+          <p id="exactLoopsText" class="stat-sub num">คำนวณได้ 36.39 รอบ</p>
+        </div>
+
+        <div class="stat">
+          <div class="stat-head">
+            <span>จำนวนแหวนที่ต้องใช้ (เต็มรอบ)</span>
+            <span class="badge badge-gold">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="14" r="6"/><path d="M9 3h6l2 3-5 3-5-3z" stroke-linejoin="round"/></svg>
+            </span>
+          </div>
+          <p class="stat-num red num"><span id="resUpRings">3,700</span><span class="unit">วง</span></p>
+          <p id="ringsFormula" class="stat-sub num">37 รอบ × 100 วง</p>
+        </div>
+      </div>
+
+      <div class="reward">
+        <div>
+          <p class="reward-label">ได้เหรียญจริง</p>
+          <p class="reward-num num"><span id="resUpCoins">3,050,280</span><span class="unit">เหรียญ</span></p>
+        </div>
+        <span id="resUpSurplus" class="surplus num">+50,280 เหรียญ</span>
+      </div>
+
+      <div id="roundDownBox" class="down">
+        <p class="down-title">ทางเลือก · ปัดลง (น้อยลง 1 รอบ)</p>
+        <div class="grid-3 num">
+          <div><small>รอบ</small><strong id="resDownLoops">36 รอบ</strong></div>
+          <div><small>แหวน</small><strong id="resDownRings">3,600 วง</strong></div>
+          <div><small>เหรียญ</small><strong id="resDownCoins">2,967,840</strong></div>
+        </div>
+        <p id="resDownShortage" class="shortage num">ขาดอีก 32,160 เหรียญ</p>
+      </div>
+
+      <button type="button" class="btn-primary btn-inline press3d" onclick="copySummary('target')">คัดลอกสรุปยอด</button>
+    </section>
+
+    <!-- ===== โหมด 2: คำนวณกลับ ===== -->
+    <section id="sectionReverse" class="stack hidden">
+      <div class="card card-pad">
+        <div class="card-title">
+          <span class="ico ico-green">↻</span>
+          <h2>กรอกจำนวนรอบ หรือ แหวนที่มี</h2>
+        </div>
+        <div class="rev-grid">
+          <div>
+            <label for="inputLoops" class="label">จำนวนรอบที่จะวน</label>
+            <div class="stepper">
+              <button type="button" class="step press3d" onclick="stepLoops(-1)" aria-label="ลด 1 รอบ">−</button>
+              <input type="text" id="inputLoops" class="input" inputmode="numeric" autocomplete="off" value="10" oninput="handleReverseInput('loops')" />
+              <button type="button" class="step step-plus press3d" onclick="stepLoops(1)" aria-label="เพิ่ม 1 รอบ">+</button>
+            </div>
+          </div>
+          <div>
+            <label for="inputRings" class="label">หรือจำนวนแหวนที่มี (วง)</label>
+            <input type="text" id="inputRings" class="input" inputmode="numeric" autocomplete="off" value="1,000" oninput="handleReverseInput('rings')" />
+          </div>
+        </div>
+      </div>
+
+      <div class="reward reward-center">
+        <span class="connector" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M6 13l6 6 6-6"/></svg>
+        </span>
+        <p class="reward-label">เหรียญรวมที่จะได้รับ</p>
+        <p class="reward-num big num"><span id="revTotalCoins">824,400</span><span class="unit">เหรียญ</span></p>
+        <p id="revDetailText" class="reward-detail num">จากการวน 10 รอบ (ใช้แหวนรวม 1,000 วง)</p>
+      </div>
+
+      <button type="button" class="btn-primary btn-inline press3d" onclick="copySummary('reverse')">คัดลอกสรุปยอด</button>
+    </section>
+
+    <!-- ===== ตารางอ้างอิง ===== -->
+    <section class="card card-pad">
+      <div class="table-head">
+        <div class="card-title">
+          <span class="ico ico-wood">≡</span>
+          <h2>ตารางอ้างอิงด่วน</h2>
+        </div>
+        <span class="muted">แตะแถวเพื่อใช้ค่านี้</span>
+      </div>
+      <div class="table-frame">
+        <table>
+          <thead>
+            <tr><th>รอบ</th><th class="r">แหวน</th><th class="r">เหรียญ</th></tr>
+          </thead>
+          <tbody id="referenceTableBody"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p class="footnote">ค่าที่กรอกจะถูกจำไว้ในเครื่องนี้ · ใช้งานออฟไลน์ได้</p>
+  </main>
+
+  <div class="bottom-bar">
+    <button type="button" class="btn-primary press3d" onclick="copySummary(currentMode)">คัดลอกสรุปยอด</button>
+  </div>
+
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastIcon" class="toast-icon">✓</span>
+    <span id="toastMessage">คัดลอกแล้ว</span>
+  </div>
+
+  <textarea id="clipboardHelper" class="clip-helper" readonly aria-hidden="true" tabindex="-1"></textarea>
+
+<script src="js/app.js"></script>
+</body>
+</html>
