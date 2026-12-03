@@ -242,19 +242,11 @@ main > * { min-width: 0; }
   letter-spacing: .5px;
   background: linear-gradient(180deg, #fbf0d6 0%, #fffaf0 100%);
   border-color: var(--wood); border-radius: 18px;
-  padding: 14px 128px 14px 18px;
+  padding: 14px 54px 14px 18px;
   box-shadow: inset 0 4px 0 rgba(90, 51, 23, .12), 0 4px 0 var(--cream-3);
 }
-.input-unit {
-  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
-  font-size: 14px; font-weight: 600; color: #7a4a00;
-  background: linear-gradient(180deg, #fff08a 0%, #ffd23f 100%);
-  border: 2.5px solid #c9971b; border-radius: 10px; padding: 3px 10px;
-  box-shadow: 0 2px 0 #a8780e;
-  pointer-events: none;
-}
 .input-clear {
-  position: absolute; right: 86px; top: 50%; transform: translateY(-50%);
+  position: absolute; right: 12px; top: 50%; transform: translateY(-50%);
   width: 32px; height: 32px; border-radius: 50%;
   display: grid; place-items: center;
   color: var(--muted); background: rgba(123, 74, 36, .08);
@@ -436,7 +428,7 @@ td.t-coin { font-weight: 700; color: var(--red-ink); }
   .logo { width: 44px; height: 44px; }
   .logo svg { width: 32px; height: 32px; }
   .wood-btn { padding: 7px 9px; font-size: 13px; }
-  .input-big { font-size: 28px; padding-right: 120px; }
+  .input-big { font-size: 28px; }
   .stat-num { font-size: 32px; }
   .reward-num { font-size: 28px; }
   .reward-num.big { font-size: 34px; }
@@ -461,9 +453,8 @@ td.t-coin { font-weight: 700; color: var(--red-ink); }
   .card-pad { padding: 24px; }
   .card-title h2, .card-title .h2 { font-size: 19px; }
   .mode-btn { font-size: 16px; min-height: 60px; }
-  .input-big { font-size: 44px; padding: 16px 140px 16px 24px; }
-  .input-unit { font-size: 15px; right: 16px; }
-  .input-clear { right: 100px; }
+  .input-big { font-size: 44px; padding: 16px 60px 16px 24px; }
+  .input-clear { right: 16px; }
   .presets { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 12px; }
   .chip-btn { font-size: 17px; padding: 11px 8px; }
   .stat { padding: 18px 20px 20px; }
