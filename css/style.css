@@ -418,6 +418,54 @@ td.t-coin { font-weight: 700; color: var(--red-ink); }
 }
 .clip-helper { position: fixed; top: -400px; left: 0; opacity: 0; }
 
+/* ---------- เงื่อนไขรอบ (หน้าหลัก) ---------- */
+.grid-cfg { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.round-bar {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 14px;
+  padding: 12px 16px; border-radius: 20px;
+  background: var(--cream); border: var(--edge) solid var(--wood);
+  box-shadow: 0 5px 0 var(--wood-dark), inset 0 3px 0 rgba(255, 255, 255, .8);
+}
+.round-bar-label { display: flex; align-items: center; gap: 10px; font-weight: 600; color: var(--wood-dark); }
+.round-bar-input { display: flex; align-items: center; gap: 8px; font-weight: 600; color: var(--ink-2); white-space: nowrap; }
+.round-bar-input .input { width: 130px; text-align: center; padding: 7px 10px; }
+
+/* ---------- การ์ดคำนวณ (ส่วนที่ 1 / 2) ---------- */
+.calc-card { display: grid; gap: 0; cursor: pointer; transition: border-color .15s ease, box-shadow .15s ease; }
+.calc-card .input { cursor: text; }
+.calc-card.is-active {
+  border-color: var(--gold-edge);
+  box-shadow: 0 6px 0 #8f4a06, 0 0 0 4px rgba(255, 216, 74, .6), inset 0 3px 0 rgba(255, 255, 255, .8);
+}
+.calc-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; margin-bottom: 14px; }
+.calc-head .card-title { margin-bottom: 0; }
+.active-badge {
+  display: none; font-size: 12.5px; font-weight: 600; color: #fff;
+  background: linear-gradient(180deg, #5bc94a 0%, #379a2c 100%);
+  border: 2.5px solid #23701b; border-radius: 999px; padding: 2px 12px;
+  box-shadow: 0 2px 0 #1d5c16;
+}
+.calc-card.is-active .active-badge { display: inline-block; }
+.presets-auto { grid-template-columns: repeat(auto-fill, minmax(92px, 1fr)); }
+.results-inner { margin-top: 18px; margin-bottom: 18px; }
+.results-inner .stat-num { font-size: 32px; }
+
+/* ---------- สรุปข้อความ / กฎ ---------- */
+.level-wrap { display: flex; align-items: center; gap: 8px; }
+.level-wrap .label { margin: 0; white-space: nowrap; }
+.level-input { width: 110px; text-align: center; padding: 7px 10px; font-size: 18px; }
+.copy-preview {
+  white-space: pre-line; line-height: 1.65; font-size: 15.5px; font-weight: 500; color: var(--ink);
+  background: #fffdf6; border: var(--edge) dashed var(--wood-light); border-radius: 16px;
+  padding: 14px 16px; margin-bottom: 14px; cursor: pointer; user-select: all;
+  transition: border-color .15s ease, background-color .15s ease, transform .08s ease;
+}
+.copy-preview:hover { border-color: var(--gold-2); background: #fff8dc; }
+.copy-preview:active { transform: scale(.99); }
+.copy-preview-center { text-align: center; font-weight: 600; color: var(--green); font-size: 16.5px; }
+.copy-actions { display: grid; grid-template-columns: 1fr; gap: 12px; }
+.copy-actions .chip-btn { font-size: 15px; padding: 11px 12px; }
+
 @keyframes pop { 0% { transform: scale(1); } 40% { transform: scale(1.08); } 100% { transform: scale(1); } }
 .pop { animation: pop .28s ease; transform-origin: left center; }
 
@@ -469,6 +517,10 @@ td.t-coin { font-weight: 700; color: var(--red-ink); }
   .btn-inline { display: flex; }
   .bottom-bar { display: none; }
   .toast { bottom: 24px; width: auto; }
+  .grid-cfg { grid-template-columns: repeat(3, 1fr); }
+  .presets-auto { grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); }
+  .results-inner .stat-num { font-size: 44px; }
+  .copy-actions { grid-template-columns: 1.4fr 1fr; }
 }
 
 @media (prefers-reduced-motion: reduce) {

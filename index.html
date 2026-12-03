@@ -1,1501 +1,236 @@
 <!doctype html>
 <html lang="th">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>คำนวณเหรียญ by BB</title>
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link
-      href="https://fonts.googleapis.com/css2?family=Kanit:wght@400;500;600;700&family=Mitr:wght@400;500;600&display=swap"
-      rel="stylesheet"
-    />
-    <style>
-      :root {
-        --sky-top: #cfe8f3;
-        --sky-bottom: #e8f4f8;
-        --grass-light: #b9cf99;
-        --grass-main: #8fae72;
-        --grass-dark: #4f6f3e;
-        --wood-light: #6d8c54;
-        --wood-main: #4c6b3c;
-        --wood-dark: #2f4524;
-        --cream-bg: #f6f9f2;
-        --cream-card: #e7f0de;
-        --gold-light: #e2efc7;
-        --gold-main: #9ab973;
-        --text-main: #25361d;
-        --text-muted: #4b633e;
-      }
-
-      * {
-        box-sizing: border-box;
-        margin: 0;
-        padding: 0;
-        font-family: "Kanit", sans-serif;
-      }
-
-      body {
-        min-height: 100vh;
-        background: linear-gradient(
-          180deg,
-          var(--sky-top) 0%,
-          var(--sky-bottom) 48%,
-          var(--grass-light) 48%,
-          var(--grass-main) 100%
-        );
-        color: var(--text-main);
-        padding: 20px 14px 48px;
-        display: flex;
-        justify-content: center;
-        align-items: flex-start;
-      }
-
-      .container {
-        width: 100%;
-        max-width: 720px;
-      }
-
-      /* ป้ายชื่อหัวด้านบน */
-      .header-board {
-        background: linear-gradient(
-          180deg,
-          var(--wood-light) 0%,
-          var(--wood-main) 100%
-        );
-        border: none;
-        border-radius: 20px;
-        padding: 18px 20px;
-        text-align: center;
-        box-shadow:
-          0 6px 0 rgba(47, 69, 36, 0.3),
-          0 10px 20px rgba(0, 0, 0, 0.12);
-        margin-bottom: 18px;
-        position: relative;
-      }
-
-      .header-title {
-        font-family: "Mitr", sans-serif;
-        font-size: 1.85rem;
-        font-weight: 600;
-        color: #f3f9ec;
-        text-shadow: 0 2px 4px rgba(37, 54, 29, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 10px;
-      }
-
-      .coin-badge {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 38px;
-        height: 38px;
-        background: radial-gradient(circle at 30% 30%, #f4f9ec, #b9cf99);
-        border: none;
-        border-radius: 50%;
-        color: #2f4524;
-        font-weight: 700;
-        font-size: 1.2rem;
-        box-shadow: 0 3px 0 rgba(47, 69, 36, 0.3);
-      }
-
-      .header-sub {
-        color: #e2f0f5;
-        font-size: 0.95rem;
-        margin-top: 6px;
-      }
-
-      /* แถบเงื่อนไขปัจจุบัน + ปุ่มตั้งค่า */
-      .rate-bar {
-        background: var(--cream-bg);
-        border: none;
-        border-radius: 16px;
-        padding: 12px 16px;
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: space-between;
-        align-items: center;
-        gap: 10px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        margin-bottom: 16px;
-      }
-
-      .rate-info {
-        font-size: 0.95rem;
-        font-weight: 500;
-        line-height: 1.5;
-      }
-
-      .rate-info strong {
-        color: #3f6230;
-        font-weight: 700;
-      }
-
-      .rate-info .round-tag {
-        display: inline-block;
-        background: #e1eff5;
-        color: #2c4a58;
-        padding: 2px 9px;
-        border-radius: 8px;
-        font-size: 0.88rem;
-        margin-left: 4px;
-      }
-
-      /* ปุ่มสไตล์เกมนูนมีมิติแบบไร้เส้นขอบ */
-      .btn {
-        border: none;
-        border-radius: 12px;
-        padding: 9px 15px;
-        font-size: 0.95rem;
-        font-weight: 600;
-        cursor: pointer;
-        transition:
-          transform 0.08s ease,
-          filter 0.15s ease;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-        user-select: none;
-      }
-
-      .btn:active {
-        transform: translateY(2px);
-        box-shadow: none !important;
-      }
-
-      .btn-wood {
-        background: linear-gradient(180deg, #7da1b2, #5c8396);
-        color: #fff;
-        box-shadow: 0 3px 0 rgba(44, 74, 88, 0.35);
-      }
-
-      .btn-green {
-        background: linear-gradient(180deg, #7aa35c, #58813d);
-        color: #fff;
-        text-shadow: 0 1px 2px rgba(37, 54, 29, 0.45);
-        box-shadow: 0 4px 0 rgba(37, 54, 29, 0.32);
-      }
-
-      .btn-gold {
-        background: linear-gradient(180deg, #b8d8e6, #8cb8cc);
-        color: #1e3540;
-        box-shadow: 0 4px 0 rgba(44, 74, 88, 0.28);
-      }
-
-      .btn-gray {
-        background: linear-gradient(180deg, #f3f4f6, #d1d5db);
-        color: #374151;
-        box-shadow: 0 3px 0 rgba(75, 85, 99, 0.25);
-      }
-
-      /* กล่องตั้งค่าเงื่อนไข (ซ่อน/เปิดได้) */
-      .settings-panel {
-        display: none;
-        background: #edf5f8;
-        border: none;
-        border-radius: 18px;
-        padding: 18px;
-        margin-bottom: 18px;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.08);
-      }
-
-      .settings-panel.open {
-        display: block;
-        animation: popIn 0.18s ease-out;
-      }
-
-      @keyframes popIn {
-        from {
-          opacity: 0;
-          transform: translateY(-6px);
-        }
-        to {
-          opacity: 1;
-          transform: translateY(0);
-        }
-      }
-
-      .settings-title {
-        font-weight: 700;
-        font-size: 1.05rem;
-        color: #2c4a58;
-        margin-bottom: 12px;
-      }
-
-      .settings-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 12px;
-        margin-bottom: 14px;
-      }
-
-      @media (max-width: 600px) {
-        .settings-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .settings-actions {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 10px;
-        justify-content: flex-end;
-      }
-
-      /* การ์ดหลักและส่วนย่อยแบบไร้เส้นขอบ */
-      .main-card {
-        background: var(--cream-bg);
-        border: none;
-        border-radius: 22px;
-        padding: 20px;
-        box-shadow: 0 10px 25px rgba(0, 0, 0, 0.12);
-        display: flex;
-        flex-direction: column;
-        gap: 18px;
-      }
-
-      .calc-section {
-        background: #fff;
-        border: none;
-        border-radius: 18px;
-        padding: 18px;
-        box-shadow: 0 4px 14px rgba(0, 0, 0, 0.06);
-        transition:
-          box-shadow 0.15s ease,
-          background-color 0.15s ease;
-      }
-
-      .calc-section.active-source {
-        background: #f4f9f0;
-        box-shadow: 0 6px 18px rgba(88, 129, 61, 0.14);
-      }
-
-      .section-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 8px;
-        margin-bottom: 12px;
-      }
-
-      .section-title {
-        font-size: 1.1rem;
-        font-weight: 700;
-        color: #25361d;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .active-badge {
-        display: none;
-        font-size: 0.78rem;
-        font-weight: 600;
-        background: #dfeed2;
-        color: #3a5c28;
-        padding: 3px 10px;
-        border-radius: 999px;
-      }
-
-      .calc-section.active-source .active-badge {
-        display: inline-block;
-      }
-
-      /* ช่องกรอกข้อมูล */
-      .input-group {
-        margin-bottom: 12px;
-      }
-
-      .input-group label {
-        display: block;
-        font-weight: 600;
-        margin-bottom: 6px;
-        color: var(--text-main);
-        font-size: 0.94rem;
-      }
-
-      .input-box {
-        width: 100%;
-        padding: 11px 14px;
-        font-size: 1.18rem;
-        font-weight: 600;
-        color: #25361d;
-        background: #f3f7f0;
-        border: 2px solid transparent;
-        border-radius: 14px;
-        outline: none;
-        box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.04);
-        transition:
-          border-color 0.15s,
-          box-shadow 0.15s,
-          background-color 0.15s;
-      }
-
-      .input-box:focus {
-        background: #fff;
-        border-color: #7aa35c;
-        box-shadow: 0 0 0 3px rgba(122, 163, 92, 0.25);
-      }
-
-      /* กล่องกำหนดจำนวนแหวนต่อรอบในหน้าหลัก */
-      .round-rule-bar {
-        background: #e1eff5;
-        border: none;
-        border-radius: 14px;
-        padding: 12px 14px;
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-      }
-
-      .round-rule-label {
-        font-weight: 600;
-        font-size: 0.94rem;
-        color: #2c4a58;
-      }
-
-      .round-rule-input-wrap {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .round-rule-input {
-        width: 120px;
-        padding: 7px 10px;
-        font-size: 1.05rem;
-        font-weight: 700;
-        border: 2px solid transparent;
-        border-radius: 10px;
-        background: #fff;
-        color: #25361d;
-        text-align: center;
-        outline: none;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-      }
-
-      .round-rule-input:focus {
-        border-color: #7aa35c;
-      }
-
-      /* ปุ่มตัวเลขลัด */
-      .presets {
-        display: flex;
-        flex-wrap: wrap;
-        gap: 8px;
-        margin-bottom: 14px;
-      }
-
-      .preset-btn {
-        background: #e6f1f6;
-        border: none;
-        border-radius: 10px;
-        padding: 7px 12px;
-        font-size: 0.88rem;
-        font-weight: 600;
-        color: #2c4a58;
-        cursor: pointer;
-        box-shadow: 0 2px 0 rgba(44, 74, 88, 0.2);
-        transition:
-          transform 0.08s,
-          background-color 0.12s;
-      }
-
-      .preset-btn:hover {
-        background: #d3e7f0;
-      }
-
-      .preset-btn.selected {
-        background: linear-gradient(180deg, #9ec07b, #7da158);
-        color: #fff;
-      }
-
-      .preset-btn:active {
-        transform: translateY(2px);
-        box-shadow: none;
-      }
-
-      /* กล่องแสดงผลลัพธ์ */
-      .result-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 10px;
-      }
-
-      @media (max-width: 540px) {
-        .result-grid {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      .result-box {
-        background: #f5f9f2;
-        border: none;
-        border-radius: 14px;
-        padding: 12px 10px;
-        text-align: center;
-        box-shadow: 0 3px 8px rgba(0, 0, 0, 0.04);
-      }
-
-      .result-box.highlight {
-        background: linear-gradient(180deg, #e7f2dc, #d5e8c4);
-        box-shadow: 0 4px 12px rgba(79, 111, 62, 0.14);
-      }
-
-      .result-label {
-        font-size: 0.84rem;
-        color: var(--text-muted);
-        margin-bottom: 4px;
-      }
-
-      .result-value {
-        font-size: 1.32rem;
-        font-weight: 700;
-        color: #25361d;
-        word-break: break-word;
-      }
-
-      .result-box.highlight .result-value {
-        color: #3a5c28;
-      }
-
-      .result-sub {
-        font-size: 0.78rem;
-        color: #4b633e;
-        margin-top: 3px;
-      }
-
-      /* ส่วนสรุปข้อความสำหรับ Copy Paste */
-      .summary-card {
-        background: #e5f1f6;
-        border: none;
-        border-radius: 18px;
-        padding: 16px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      }
-
-      .summary-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .level-input-wrap {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .level-input-wrap label {
-        font-weight: 600;
-        font-size: 0.95rem;
-        white-space: nowrap;
-      }
-
-      .level-input {
-        width: 110px;
-        padding: 7px 10px;
-        font-size: 1rem;
-        font-weight: 600;
-        border: 2px solid transparent;
-        border-radius: 10px;
-        background: #fff;
-        color: #25361d;
-        text-align: center;
-        outline: none;
-        box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
-      }
-
-      .level-input:focus {
-        border-color: #7aa35c;
-      }
-
-      .summary-preview {
-        background: #fff;
-        border: 2px solid transparent;
-        border-radius: 12px;
-        padding: 12px 14px;
-        font-size: 1.05rem;
-        font-weight: 600;
-        color: #3a5c28;
-        text-align: center;
-        margin-bottom: 12px;
-        user-select: all;
-        white-space: pre-line;
-        line-height: 1.6;
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        transition:
-          border-color 0.15s ease,
-          transform 0.08s ease;
-      }
-
-      .summary-preview:hover {
-        border-color: #9ab973;
-      }
-
-      .summary-preview:active {
-        transform: scale(0.99);
-      }
-
-      .copy-actions {
-        display: grid;
-        grid-template-columns: 1.4fr 1fr;
-        gap: 10px;
-      }
-
-      @media (max-width: 480px) {
-        .copy-actions {
-          grid-template-columns: 1fr;
-        }
-      }
-
-      /* การ์ดกฎก่อนวนเหรียญ */
-      .rules-card {
-        background: #f0f7ed;
-        border: none;
-        border-radius: 18px;
-        padding: 16px;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-      }
-
-      .rules-header {
-        display: flex;
-        flex-wrap: wrap;
-        align-items: center;
-        justify-content: space-between;
-        gap: 10px;
-        margin-bottom: 10px;
-      }
-
-      .rules-preview {
-        background: #fff;
-        border: 2px solid transparent;
-        border-radius: 12px;
-        padding: 13px 15px;
-        font-size: 0.98rem;
-        font-weight: 500;
-        color: #25361d;
-        text-align: left;
-        margin-bottom: 12px;
-        user-select: all;
-        white-space: pre-line;
-        line-height: 1.65;
-        cursor: pointer;
-        box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
-        transition:
-          border-color 0.15s ease,
-          transform 0.08s ease;
-      }
-
-      .rules-preview:hover {
-        border-color: #9ab973;
-      }
-
-      .rules-preview:active {
-        transform: scale(0.99);
-      }
-
-      /* แถบแจ้งเตือน Toast */
-      .toast {
-        position: fixed;
-        bottom: 22px;
-        left: 50%;
-        transform: translateX(-50%) translateY(80px);
-        background: #2f4524;
-        color: #e7f3dc;
-        border: none;
-        padding: 10px 20px;
-        border-radius: 999px;
-        font-weight: 600;
-        font-size: 0.95rem;
-        box-shadow: 0 6px 16px rgba(0, 0, 0, 0.2);
-        opacity: 0;
-        transition: all 0.25s ease;
-        z-index: 999;
-        pointer-events: none;
-      }
-
-      .toast.show {
-        opacity: 1;
-        transform: translateX(-50%) translateY(0);
-      }
-    </style>
-  </head>
-  <body>
-    <div class="container">
-      <!-- ป้ายหัวด้านบน -->
-      <div class="header-board">
-        <div class="header-title">
-          <span class="coin-badge">★</span>
-          <span>คำนวณเหรียญ by BB</span>
-          <span class="coin-badge">★</span>
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#6b3d1c" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<title>คำนวณเหรียญ by BB</title>
+<!-- ฟอนต์ Mitr (ถ้าออฟไลน์จะใช้ฟอนต์ของเครื่องแทน) -->
+<link rel="preconnect" href="https://fonts.googleapis.com" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Mitr:wght@400;500;600;700&display=swap" />
+<link rel="stylesheet" href="css/style.css" />
+<script src="js/main.js" defer></script>
+</head>
+<body>
+  <div class="sky" aria-hidden="true">
+    <span class="cloud c1"></span>
+    <span class="cloud c2"></span>
+    <span class="cloud c3"></span>
+  </div>
+
+  <!-- ===== Header (ไม้) ===== -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="logo" aria-hidden="true">
+        <svg viewBox="0 0 48 48">
+          <circle cx="24" cy="24" r="17" fill="#ffcf2e" stroke="#a8650c" stroke-width="3" />
+          <circle cx="24" cy="24" r="11.5" fill="none" stroke="#d98b0b" stroke-width="2.5" />
+          <path d="M24 16.5l2.3 4.7 5.2.8-3.8 3.6.9 5.1-4.6-2.4-4.6 2.4.9-5.1-3.8-3.6 5.2-.8z" fill="#fff4b8" stroke="#a8650c" stroke-width="1.6" stroke-linejoin="round" />
+        </svg>
+        <span class="logo-dot"></span>
+      </div>
+      <div class="brand">
+        <h1>คำนวณเหรียญ by BB</h1>
+        <p>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21v-8" stroke="#6fd64a" stroke-width="2.5" stroke-linecap="round" fill="none"/><path d="M12 13C12 8 8 5 3 5c0 5 4 8 9 8zM12 11c0-4 3-7 8-7 0 4-3 7-8 7z" fill="#6fd64a"/></svg>
+          คำนวณแหวน รอบวน &amp; เหรียญอัตโนมัติ
+        </p>
+      </div>
+      <button type="button" id="settingsBtn" class="wood-btn press3d" aria-expanded="false" aria-controls="settingsPanel">
+        <svg viewBox="0 0 24 24" fill="none" stroke="#d9534f" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="12" cy="12" r="3" />
+          <path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z" />
+        </svg>
+        <span class="long">ตั้งค่าเงื่อนไข</span><span class="short">ตั้งค่า</span>
+      </button>
+    </div>
+  </header>
+
+  <main>
+    <!-- ===== อัตราแลกเปลี่ยนปัจจุบัน ===== -->
+    <button type="button" id="condBar" class="cond-bar" aria-label="แก้ไขเงื่อนไข">
+      <span class="cond-tag">อัตราแลกเปลี่ยน</span>
+      <span class="cond-text num">
+        แหวน <u id="condRings">10</u> วง
+        <span class="arrow">➔</span> ได้ <u id="condCoins" class="green">8,244</u> เหรียญ
+      </span>
+      <span class="cond-avg num">เฉลี่ย <b id="condAvg">824.40</b> เหรียญ / วง</span>
+      <span id="condRound" class="cond-avg num">ยังไม่กำหนดจำนวนแหวนต่อรอบ</span>
+    </button>
+
+    <!-- ===== ตั้งค่าเงื่อนไข ===== -->
+    <section id="settingsPanel" class="card card-pad hidden">
+      <div class="card-title">
+        <span class="ico ico-red">⚙</span>
+        <h2>ตั้งค่าอัตราแลกเปลี่ยนและเงื่อนไขรอบ</h2>
+      </div>
+      <div class="grid-cfg">
+        <div>
+          <label for="cfgRings" class="label">จำนวนแหวนพื้นฐาน (วง)</label>
+          <input type="text" id="cfgRings" class="input" inputmode="numeric" autocomplete="off" data-format value="10" />
         </div>
-        <div class="header-sub">
-          ระบบคำนวณจำนวนแหวน รอบวน และเหรียญอัตโนมัติ
+        <div>
+          <label for="cfgCoins" class="label">เหรียญที่ได้ (เหรียญ)</label>
+          <input type="text" id="cfgCoins" class="input" inputmode="numeric" autocomplete="off" data-format value="8,244" />
+        </div>
+        <div>
+          <label for="cfgRoundSize" class="label">แหวนต่อ 1 รอบ (เว้นว่างได้)</label>
+          <input type="text" id="cfgRoundSize" class="input" inputmode="numeric" autocomplete="off" data-format placeholder="เช่น 150 หรือ 200" />
         </div>
       </div>
-
-      <!-- แถบเงื่อนไขปัจจุบัน -->
-      <div class="rate-bar">
-        <div class="rate-info" id="rateDisplay">
-          อัตราแลกเปลี่ยน: แหวน <strong>10</strong> วง =
-          <strong>8,244</strong> เหรียญ
-          <span class="round-tag">ยังไม่กำหนดจำนวนแหวนต่อรอบ</span>
-        </div>
-        <button
-          type="button"
-          class="btn btn-wood"
-          onclick="toggleSettingsPanel()"
-        >
-          ⚙️ ตั้งค่าเงื่อนไข
-        </button>
-      </div>
-
-      <!-- กล่องตั้งค่าเงื่อนไข -->
-      <div class="settings-panel" id="settingsPanel">
-        <div class="settings-title">
-          ⚙️ ตั้งค่าอัตราแลกเปลี่ยนและเงื่อนไขรอบ
-        </div>
-        <div class="settings-grid">
-          <div class="input-group" style="margin-bottom: 0">
-            <label for="cfgRings">จำนวนแหวนพื้นฐาน (วง)</label>
-            <input
-              type="number"
-              id="cfgRings"
-              class="input-box"
-              min="1"
-              step="1"
-              value="10"
-            />
-          </div>
-          <div class="input-group" style="margin-bottom: 0">
-            <label for="cfgCoins">เหรียญที่ได้ (เหรียญ)</label>
-            <input
-              type="number"
-              id="cfgCoins"
-              class="input-box"
-              min="1"
-              step="1"
-              value="8244"
-            />
-          </div>
-          <div class="input-group" style="margin-bottom: 0">
-            <label for="cfgRoundSize"
-              >เงื่อนไขแหวนต่อ 1 รอบ (เว้นว่างได้)</label
-            >
-            <input
-              type="number"
-              id="cfgRoundSize"
-              class="input-box"
-              min="0"
-              step="1"
-              placeholder="เช่น 150 หรือ 200"
-            />
-          </div>
-        </div>
-        <div class="settings-actions">
-          <button
-            type="button"
-            class="btn btn-gray"
-            onclick="resetRateSettings()"
-          >
-            ↺ รีเซ็ตค่าเริ่มต้น
-          </button>
-          <button
-            type="button"
-            class="btn btn-green"
-            onclick="saveRateSettings()"
-          >
-            💾 บันทึกการตั้งค่า
-          </button>
+      <div class="base-foot">
+        <p class="muted">ค่าที่บันทึกจะถูกจำไว้ในเครื่องนี้</p>
+        <div class="base-actions">
+          <button type="button" id="cfgReset" class="chip-btn press3d">↺ รีเซ็ต</button>
+          <button type="button" id="cfgSave" class="chip-btn is-gold press3d">บันทึก</button>
         </div>
       </div>
+    </section>
 
-      <!-- การ์ดคำนวณหลัก (รวมทั้ง 2 ส่วนไว้หน้าเดียวกัน) -->
-      <div class="main-card">
-        <!-- เงื่อนไขจำนวนแหวนต่อ 1 รอบ -->
-        <div class="round-rule-bar">
-          <div class="round-rule-label">
-            🔄 เงื่อนไขรอบ (กำหนดเมื่อต้องการนับรอบ):
-          </div>
-          <div class="round-rule-input-wrap">
-            <input
-              type="number"
-              id="roundSizeInput"
-              class="round-rule-input"
-              min="0"
-              step="1"
-              placeholder="ไม่กำหนด"
-              oninput="syncRoundSizeFromMain()"
-            />
-            <span style="font-weight: 600; color: #2c4a58">วง / รอบ</span>
-          </div>
-        </div>
-
-        <!-- ส่วนที่ 1: คำนวณจากจำนวนแหวน -->
-        <div
-          class="calc-section active-source"
-          id="sectionRings"
-          onclick="setActiveSource('rings')"
-        >
-          <div class="section-header">
-            <div class="section-title">💍 1. คำนวณจากจำนวนแหวน</div>
-            <span class="active-badge">กำลังใช้สรุปข้อความ</span>
-          </div>
-
-          <div class="input-group">
-            <label for="ringInput">กรอกจำนวนแหวนที่มี (วง)</label>
-            <input
-              type="number"
-              id="ringInput"
-              class="input-box"
-              min="0"
-              step="1"
-              value="200"
-              placeholder="เช่น 150 หรือ 200"
-              onfocus="setActiveSource('rings')"
-              oninput="
-                setActiveSource('rings');
-                recalculateAll();
-              "
-            />
-          </div>
-
-          <div class="presets">
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="10"
-              onclick="selectRingPreset(10)"
-            >
-              10 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="50"
-              onclick="selectRingPreset(50)"
-            >
-              50 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="100"
-              onclick="selectRingPreset(100)"
-            >
-              100 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="150"
-              onclick="selectRingPreset(150)"
-            >
-              150 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn selected"
-              data-ring-preset="200"
-              onclick="selectRingPreset(200)"
-            >
-              200 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="500"
-              onclick="selectRingPreset(500)"
-            >
-              500 วง
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-ring-preset="1000"
-              onclick="selectRingPreset(1000)"
-            >
-              1,000 วง
-            </button>
-          </div>
-
-          <div class="result-grid">
-            <div class="result-box">
-              <div class="result-label">จำนวนแหวน</div>
-              <div class="result-value" id="ringResRings">200</div>
-              <div class="result-sub" id="ringResRingsSub">วง</div>
-            </div>
-            <div class="result-box">
-              <div class="result-label">จำนวนรอบที่วน</div>
-              <div class="result-value" id="ringResRounds">-</div>
-              <div class="result-sub" id="ringResRoundsSub">
-                กรอกวง/รอบด้านบนเพื่อนับรอบ
-              </div>
-            </div>
-            <div class="result-box highlight">
-              <div class="result-label">เหรียญที่ได้ทั้งหมด</div>
-              <div class="result-value" id="ringResCoins">164,880</div>
-              <div class="result-sub" id="ringResCoinsSub">
-                เฉลี่ย 824.40 / วง
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- ส่วนที่ 2: คำนวณจากเป้าหมายเหรียญ -->
-        <div
-          class="calc-section"
-          id="sectionCoins"
-          onclick="setActiveSource('coins')"
-        >
-          <div class="section-header">
-            <div class="section-title">💰 2. คำนวณจากเป้าหมายเหรียญ</div>
-            <span class="active-badge">กำลังใช้สรุปข้อความ</span>
-          </div>
-
-          <div class="input-group">
-            <label for="coinInput">กรอกจำนวนเหรียญที่ต้องการ (เหรียญ)</label>
-            <input
-              type="number"
-              id="coinInput"
-              class="input-box"
-              min="0"
-              step="100"
-              value="3000000"
-              placeholder="เช่น 1500000 หรือ 3000000"
-              onfocus="setActiveSource('coins')"
-              oninput="
-                setActiveSource('coins');
-                recalculateAll();
-              "
-            />
-          </div>
-
-          <div class="presets">
-            <button
-              type="button"
-              class="preset-btn"
-              data-coin-preset="500000"
-              onclick="selectCoinPreset(500000)"
-            >
-              5 แสน
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-coin-preset="1000000"
-              onclick="selectCoinPreset(1000000)"
-            >
-              1 ล้าน
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-coin-preset="2000000"
-              onclick="selectCoinPreset(2000000)"
-            >
-              2 ล้าน
-            </button>
-            <button
-              type="button"
-              class="preset-btn selected"
-              data-coin-preset="3000000"
-              onclick="selectCoinPreset(3000000)"
-            >
-              3 ล้าน
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-coin-preset="5000000"
-              onclick="selectCoinPreset(5000000)"
-            >
-              5 ล้าน
-            </button>
-            <button
-              type="button"
-              class="preset-btn"
-              data-coin-preset="10000000"
-              onclick="selectCoinPreset(10000000)"
-            >
-              10 ล้าน
-            </button>
-          </div>
-
-          <div class="result-grid">
-            <div class="result-box">
-              <div class="result-label">จำนวนแหวนที่ต้องใช้</div>
-              <div class="result-value" id="coinResRings">3,640</div>
-              <div class="result-sub" id="coinResRingsSub">
-                วง (ขั้นต่ำ 3,639.01 วง)
-              </div>
-            </div>
-            <div class="result-box">
-              <div class="result-label">จำนวนรอบที่ต้องวน</div>
-              <div class="result-value" id="coinResRounds">-</div>
-              <div class="result-sub" id="coinResRoundsSub">
-                กรอกวง/รอบด้านบนเพื่อนับรอบ
-              </div>
-            </div>
-            <div class="result-box highlight">
-              <div class="result-label">เหรียญที่ได้รวม</div>
-              <div class="result-value" id="coinResCoins">3,000,816</div>
-              <div class="result-sub" id="coinResCoinsSub">
-                เกินเป้า +816 เหรียญ
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- กล่องสรุปข้อความสำหรับ Copy Paste -->
-        <div class="summary-card">
-          <div class="summary-header">
-            <span style="font-weight: 700; color: #2c4a58"
-              >📋 สรุปข้อความส่ง (อัตโนมัติพร้อม Copy &amp; Paste)</span
-            >
-            <div class="level-input-wrap">
-              <label for="levelInput" style="color: #2c4a58"
-                >เลเวล (เวล):</label
-              >
-              <input
-                type="text"
-                id="levelInput"
-                class="level-input"
-                placeholder="เช่น 55"
-                oninput="recalculateAll()"
-              />
-            </div>
-          </div>
-
-          <div
-            class="summary-preview"
-            id="summaryPreview"
-            title="คลิกเพื่อคัดลอกข้อความสรุปทันที"
-            onclick="handleCopySummary()"
-          >
-            เวล - , จำนวนรอบที่วน - รอบ (แหวน 200 วง) , เหรียญที่ได้รวม 164,880
-            เหรียญ
-          </div>
-
-          <div class="copy-actions">
-            <button
-              type="button"
-              class="btn btn-green"
-              id="copySummaryBtn"
-              onclick="handleCopySummary()"
-            >
-              📋 คัดลอกข้อความสรุป (Copy)
-            </button>
-            <button
-              type="button"
-              class="btn btn-gold"
-              id="copyDetailBtn"
-              onclick="handleCopyDetails()"
-            >
-              📄 คัดลอกรายละเอียดเงื่อนไข
-            </button>
-          </div>
-        </div>
-
-        <!-- เมนู Copy & Paste กฎก่อนวนเหรียญ -->
-        <div class="rules-card">
-          <div class="rules-header">
-            <span style="font-weight: 700; color: #2f4524"
-              >📢 กฎก่อนวนเหรียญ (กดเพื่อคัดลอกส่งลูกค้า)</span
-            >
-          </div>
-
-          <div
-            class="rules-preview"
-            id="rulesPreview"
-            title="คลิกเพื่อคัดลอกกฎก่อนวนเหรียญทันที"
-            onclick="handleCopyRules()"
-          >
-            📌 กฎก่อนวนเหรียญ 📌 🚫 ห้ามติดประกาศลง นสพ. / ป้ายโฆษณาเด็ดขาด 🪙
-            แม่ค้าวางของถาดละ 1 เหรียญ (กดแล้ววางคืนเต็มจำนวน) ⚠️
-            ของหายระหว่างวน ปรับ 10 ชิ้น 2 บาท (เช็คให้ดีก่อนกดรอบใหม่) 💬
-            ได้เหรียญไม่ครบ หรือวางของผิด แจ้งได้ทันทีนะคะ 🙏 ขอบคุณค้าบ 💚✨
-          </div>
-
-          <button
-            type="button"
-            class="btn btn-green"
-            style="width: 100%"
-            id="copyRulesBtn"
-            onclick="handleCopyRules()"
-          >
-            📋 คัดลอกกฎก่อนวนเหรียญ (Copy)
-          </button>
-        </div>
+    <!-- ===== เงื่อนไขจำนวนแหวนต่อ 1 รอบ ===== -->
+    <div class="round-bar">
+      <label for="roundSizeInput" class="round-bar-label">
+        <span class="ico ico-green">↻</span>
+        เงื่อนไขรอบ <span class="muted">(กำหนดเมื่อต้องการนับรอบ)</span>
+      </label>
+      <div class="round-bar-input">
+        <input type="text" id="roundSizeInput" class="input" inputmode="numeric" autocomplete="off" data-format placeholder="ไม่กำหนด" />
+        <span>วง / รอบ</span>
       </div>
     </div>
 
-    <!-- แจ้งเตือน -->
-    <div class="toast" id="toast">คัดลอกเรียบร้อยแล้ว!</div>
+    <!-- ===== ส่วนที่ 1: คำนวณจากจำนวนแหวน ===== -->
+    <section id="sectionRings" class="card card-pad calc-card is-active" data-source="rings">
+      <div class="calc-head">
+        <label for="ringInput" class="card-title">
+          <span class="ico ico-wood">💍</span>
+          <span class="h2">1. คำนวณจากจำนวนแหวน</span>
+        </label>
+        <span class="active-badge">ใช้ในสรุปข้อความ</span>
+      </div>
+      <input type="text" id="ringInput" class="input input-big" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-format value="200" placeholder="เช่น 150 หรือ 200" />
+      <p class="sub-label">เลือกจำนวนแหวนด่วน:</p>
+      <div class="presets presets-auto">
+        <button type="button" class="chip-btn press3d" data-ring-preset="10">10 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="50">50 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="100">100 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="150">150 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="200">200 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="500">500 วง</button>
+        <button type="button" class="chip-btn press3d" data-ring-preset="1000">1,000 วง</button>
+      </div>
 
-    <script>
-      (function () {
-        const STORAGE_KEY = "bb_coin_ring_settings_v4";
-        const DEFAULT_CONFIG = {
-          baseRings: 10,
-          baseCoins: 8244,
-          ringsPerRound: 0,
-        };
+      <div class="results results-inner">
+        <div class="stat">
+          <div class="stat-head"><span>จำนวนแหวน</span></div>
+          <p class="stat-num red num"><span id="ringResRings">200</span><span class="unit">วง</span></p>
+          <p id="ringResRingsSub" class="stat-sub num">&nbsp;</p>
+        </div>
+        <div class="stat">
+          <div class="stat-head"><span>จำนวนรอบที่วน</span></div>
+          <p class="stat-num green num"><span id="ringResRounds">-</span><span class="unit">รอบ</span></p>
+          <p id="ringResRoundsSub" class="stat-sub num">กรอกวง/รอบด้านบนเพื่อนับรอบ</p>
+        </div>
+      </div>
 
-        let config = loadConfig();
-        let activeSource = "rings";
-        let latestSummaryText = "";
-        let latestDetailText = "";
+      <div class="reward">
+        <div>
+          <p class="reward-label">เหรียญที่ได้ทั้งหมด</p>
+          <p class="reward-num num"><span id="ringResCoins">164,880</span><span class="unit">เหรียญ</span></p>
+        </div>
+        <span id="ringResCoinsSub" class="surplus num">เฉลี่ย 824.4 เหรียญ/วง</span>
+      </div>
+    </section>
 
-        function loadConfig() {
-          try {
-            const saved = localStorage.getItem(STORAGE_KEY);
-            if (saved) {
-              const parsed = JSON.parse(saved);
-              if (parsed.baseRings > 0 && parsed.baseCoins > 0) {
-                return {
-                  baseRings: Number(parsed.baseRings),
-                  baseCoins: Number(parsed.baseCoins),
-                  ringsPerRound: Math.max(0, Number(parsed.ringsPerRound) || 0),
-                };
-              }
-            }
-          } catch (e) {}
-          return Object.assign({}, DEFAULT_CONFIG);
-        }
+    <!-- ===== ส่วนที่ 2: คำนวณจากเป้าหมายเหรียญ ===== -->
+    <section id="sectionCoins" class="card card-pad calc-card" data-source="coins">
+      <div class="calc-head">
+        <label for="coinInput" class="card-title">
+          <span class="ico ico-coin">$</span>
+          <span class="h2">2. คำนวณจากเป้าหมายเหรียญ</span>
+        </label>
+        <span class="active-badge">ใช้ในสรุปข้อความ</span>
+      </div>
+      <input type="text" id="coinInput" class="input input-big" inputmode="numeric" autocomplete="off" enterkeyhint="done" data-format value="3,000,000" placeholder="เช่น 1,500,000" />
+      <p class="sub-label">เลือกเป้าหมายเหรียญด่วน:</p>
+      <div class="presets presets-auto">
+        <button type="button" class="chip-btn press3d" data-coin-preset="500000">5 แสน</button>
+        <button type="button" class="chip-btn press3d" data-coin-preset="1000000">1 ล้าน</button>
+        <button type="button" class="chip-btn press3d" data-coin-preset="2000000">2 ล้าน</button>
+        <button type="button" class="chip-btn press3d" data-coin-preset="3000000">3 ล้าน</button>
+        <button type="button" class="chip-btn press3d" data-coin-preset="5000000">5 ล้าน</button>
+        <button type="button" class="chip-btn press3d" data-coin-preset="10000000">10 ล้าน</button>
+      </div>
 
-        function saveConfigToStorage(newCfg) {
-          try {
-            localStorage.setItem(STORAGE_KEY, JSON.stringify(newCfg));
-          } catch (e) {}
-        }
+      <div class="results results-inner">
+        <div class="stat">
+          <div class="stat-head"><span>จำนวนแหวนที่ต้องใช้</span></div>
+          <p class="stat-num red num"><span id="coinResRings">3,640</span><span class="unit">วง</span></p>
+          <p id="coinResRingsSub" class="stat-sub num">&nbsp;</p>
+        </div>
+        <div class="stat">
+          <div class="stat-head"><span>จำนวนรอบที่ต้องวน</span></div>
+          <p class="stat-num green num"><span id="coinResRounds">-</span><span class="unit">รอบ</span></p>
+          <p id="coinResRoundsSub" class="stat-sub num">กรอกวง/รอบด้านบนเพื่อนับรอบ</p>
+        </div>
+      </div>
 
-        function formatNum(num) {
-          return Math.round(num).toLocaleString("th-TH");
-        }
+      <div class="reward">
+        <div>
+          <p class="reward-label">เหรียญที่ได้รวม</p>
+          <p class="reward-num num"><span id="coinResCoins">3,000,816</span><span class="unit">เหรียญ</span></p>
+        </div>
+        <span id="coinResCoinsSub" class="surplus num">เกินเป้า +816 เหรียญ</span>
+      </div>
+    </section>
 
-        function formatDecimal(num) {
-          return Number(num).toLocaleString("th-TH", {
-            maximumFractionDigits: 2,
-          });
-        }
+    <!-- ===== สรุปข้อความ Copy & Paste ===== -->
+    <section class="card card-pad">
+      <div class="calc-head">
+        <div class="card-title">
+          <span class="ico ico-wood">≡</span>
+          <h2>สรุปข้อความส่ง</h2>
+        </div>
+        <div class="level-wrap">
+          <label for="levelInput" class="label">เลเวล (เวล):</label>
+          <input type="text" id="levelInput" class="input level-input" autocomplete="off" placeholder="เช่น 55" />
+        </div>
+      </div>
+      <div id="summaryPreview" class="copy-preview copy-preview-center num" role="button" tabindex="0" title="แตะเพื่อคัดลอกข้อความสรุป"></div>
+      <div class="copy-actions">
+        <button type="button" id="copySummaryBtn" class="btn-primary press3d">📋 คัดลอกข้อความสรุป</button>
+        <button type="button" id="copyDetailBtn" class="chip-btn is-gold press3d">📄 คัดลอกรายละเอียด</button>
+      </div>
+    </section>
 
-        function showToast(msg) {
-          const toast = document.getElementById("toast");
-          if (!toast) return;
-          toast.textContent = msg;
-          toast.classList.add("show");
-          clearTimeout(window.__toastTimer);
-          window.__toastTimer = setTimeout(function () {
-            toast.classList.remove("show");
-          }, 2000);
-        }
+    <!-- ===== กฎก่อนวนเหรียญ ===== -->
+    <section class="card card-pad">
+      <div class="card-title">
+        <span class="ico ico-red">!</span>
+        <h2>กฎก่อนวนเหรียญ <span class="muted">(แตะเพื่อคัดลอกส่งลูกค้า)</span></h2>
+      </div>
+      <div id="rulesPreview" class="copy-preview" role="button" tabindex="0" title="แตะเพื่อคัดลอกกฎก่อนวนเหรียญ">📌 กฎก่อนวนเหรียญ 📌
+🚫 ห้ามติดประกาศลง นสพ. / ป้ายโฆษณาเด็ดขาด
+🪙 แม่ค้าวางของถาดละ 1 เหรียญ (กดแล้ววางคืนเต็มจำนวน)
+⚠️ ของหายระหว่างวน ปรับ 10 ชิ้น 2 บาท (เช็คให้ดีก่อนกดรอบใหม่)
+💬 ได้เหรียญไม่ครบ หรือวางของผิด แจ้งได้ทันทีนะคะ
+🙏 ขอบคุณค้าบ 💚✨</div>
+      <button type="button" id="copyRulesBtn" class="btn-primary press3d">📋 คัดลอกกฎก่อนวนเหรียญ</button>
+    </section>
 
-        function updateRateDisplay() {
-          const rateDisplay = document.getElementById("rateDisplay");
-          const cfgRings = document.getElementById("cfgRings");
-          const cfgCoins = document.getElementById("cfgCoins");
-          const cfgRoundSize = document.getElementById("cfgRoundSize");
-          const roundSizeInput = document.getElementById("roundSizeInput");
+    <p class="footnote">การตั้งค่าจะถูกจำไว้ในเครื่องนี้ · ใช้งานออฟไลน์ได้</p>
+  </main>
 
-          const coinPerRing = config.baseCoins / config.baseRings;
-          let roundBadge =
-            '<span class="round-tag">ยังไม่กำหนดจำนวนแหวนต่อรอบ</span>';
-          if (config.ringsPerRound > 0) {
-            const coinsPerRound = Math.round(
-              config.ringsPerRound * coinPerRing,
-            );
-            roundBadge =
-              '<span class="round-tag">เงื่อนไขรอบ: <strong>' +
-              formatNum(config.ringsPerRound) +
-              "</strong> วง/รอบ 😊 " +
-              formatNum(coinsPerRound) +
-              " เหรียญ)</span>";
-          }
+  <div class="bottom-bar">
+    <button type="button" id="bottomCopyBtn" class="btn-primary press3d">📋 คัดลอกข้อความสรุป</button>
+  </div>
 
-          rateDisplay.innerHTML =
-            "อัตราแลกเปลี่ยน: แหวน <strong>" +
-            formatNum(config.baseRings) +
-            "</strong> วง = <strong>" +
-            formatNum(config.baseCoins) +
-            "</strong> เหรียญ " +
-            roundBadge;
-
-          cfgRings.value = config.baseRings;
-          cfgCoins.value = config.baseCoins;
-          cfgRoundSize.value =
-            config.ringsPerRound > 0 ? config.ringsPerRound : "";
-          if (document.activeElement !== roundSizeInput) {
-            roundSizeInput.value =
-              config.ringsPerRound > 0 ? config.ringsPerRound : "";
-          }
-        }
-
-        function updatePresetHighlights() {
-          const currentRings =
-            Number(document.getElementById("ringInput").value) || 0;
-          const currentCoins =
-            Number(document.getElementById("coinInput").value) || 0;
-
-          document
-            .querySelectorAll("[data-ring-preset]")
-            .forEach(function (btn) {
-              const val = Number(btn.getAttribute("data-ring-preset"));
-              if (val === currentRings) {
-                btn.classList.add("selected");
-              } else {
-                btn.classList.remove("selected");
-              }
-            });
-
-          document
-            .querySelectorAll("[data-coin-preset]")
-            .forEach(function (btn) {
-              const val = Number(btn.getAttribute("data-coin-preset"));
-              if (val === currentCoins) {
-                btn.classList.add("selected");
-              } else {
-                btn.classList.remove("selected");
-              }
-            });
-        }
-
-        window.setActiveSource = function (source) {
-          activeSource = source === "coins" ? "coins" : "rings";
-          const secRings = document.getElementById("sectionRings");
-          const secCoins = document.getElementById("sectionCoins");
-          if (activeSource === "rings") {
-            secRings.classList.add("active-source");
-            secCoins.classList.remove("active-source");
-          } else {
-            secCoins.classList.add("active-source");
-            secRings.classList.remove("active-source");
-          }
-          window.recalculateAll();
-        };
-
-        window.selectRingPreset = function (amount) {
-          document.getElementById("ringInput").value = amount;
-          window.setActiveSource("rings");
-        };
-
-        window.selectCoinPreset = function (amount) {
-          document.getElementById("coinInput").value = amount;
-          window.setActiveSource("coins");
-        };
-
-        window.recalculateAll = function () {
-          const baseRings = Math.max(1, Number(config.baseRings) || 10);
-          const baseCoins = Math.max(1, Number(config.baseCoins) || 8244);
-          const coinPerRing = baseCoins / baseRings;
-          const ringsPerRound = Math.max(0, Number(config.ringsPerRound) || 0);
-          const hasRoundRule = ringsPerRound > 0;
-
-          updatePresetHighlights();
-
-          // 1. คำนวณส่วนที่ 1: จากจำนวนแหวน
-          const inputRings = Math.max(
-            0,
-            Number(document.getElementById("ringInput").value) || 0,
-          );
-          const ringModeCoins = Math.round(inputRings * coinPerRing);
-          const ringModeRounds = hasRoundRule
-            ? inputRings / ringsPerRound
-            : null;
-
-          document.getElementById("ringResRings").textContent =
-            formatNum(inputRings);
-          document.getElementById("ringResRingsSub").textContent = "วง";
-          document.getElementById("ringResCoins").textContent =
-            formatNum(ringModeCoins);
-          document.getElementById("ringResCoinsSub").textContent =
-            "เฉลี่ย " + formatDecimal(coinPerRing) + " เหรียญ/วง";
-
-          if (hasRoundRule) {
-            document.getElementById("ringResRounds").textContent =
-              formatDecimal(ringModeRounds);
-            document.getElementById("ringResRoundsSub").textContent =
-              "รอบ (" + formatNum(ringsPerRound) + " วง/รอบ)";
-          } else {
-            document.getElementById("ringResRounds").textContent = "-";
-            document.getElementById("ringResRoundsSub").textContent =
-              "กรอกวง/รอบด้านบนเพื่อนับรอบ";
-          }
-
-          // 2. คำนวณส่วนที่ 2: จากเป้าหมายเหรียญ
-          const targetCoins = Math.max(
-            0,
-            Number(document.getElementById("coinInput").value) || 0,
-          );
-          let coinModeRings = 0;
-          let coinModeRounds = null;
-          let coinModeActualCoins = 0;
-
-          if (hasRoundRule) {
-            const coinsPerRound = ringsPerRound * coinPerRing;
-            const exactRounds =
-              coinsPerRound > 0 ? targetCoins / coinsPerRound : 0;
-            const neededRounds = Math.ceil(exactRounds);
-            coinModeRounds = neededRounds;
-            coinModeRings = neededRounds * ringsPerRound;
-            coinModeActualCoins = Math.round(coinModeRings * coinPerRing);
-
-            document.getElementById("coinResRounds").textContent =
-              formatNum(neededRounds);
-            document.getElementById("coinResRoundsSub").textContent =
-              targetCoins > 0
-                ? "(ค่าจริง " + formatDecimal(exactRounds) + " รอบ)"
-                : "รอบ";
-            document.getElementById("coinResRings").textContent =
-              formatNum(coinModeRings);
-            document.getElementById("coinResRingsSub").textContent =
-              "วง (" + formatNum(ringsPerRound) + " วง/รอบ)";
-          } else {
-            const exactRings = targetCoins / coinPerRing;
-            const neededRings = Math.ceil(exactRings);
-            coinModeRings = neededRings;
-            coinModeActualCoins = Math.round(neededRings * coinPerRing);
-
-            document.getElementById("coinResRounds").textContent = "-";
-            document.getElementById("coinResRoundsSub").textContent =
-              "กรอกวง/รอบด้านบนเพื่อนับรอบ";
-            document.getElementById("coinResRings").textContent =
-              formatNum(neededRings);
-            document.getElementById("coinResRingsSub").textContent =
-              targetCoins > 0
-                ? "วง (ขั้นต่ำ " + formatDecimal(exactRings) + " วง)"
-                : "วง";
-          }
-
-          const extraCoins = coinModeActualCoins - targetCoins;
-          document.getElementById("coinResCoins").textContent =
-            formatNum(coinModeActualCoins);
-          document.getElementById("coinResCoinsSub").textContent =
-            extraCoins > 0;
-          // 3. อัปเดตกล่องสรุปข้อความอัตโนมัติจากผลการคำนวณและเงื่อนไขปัจจุบัน
-          const lvRaw = document.getElementById("levelInput").value.trim();
-          const lvText = lvRaw !== "" ? lvRaw : "-";
-
-          const summaryRings =
-            activeSource === "rings" ? inputRings : coinModeRings;
-          const summaryRounds =
-            activeSource === "rings" ? ringModeRounds : coinModeRounds;
-          const summaryCoins =
-            activeSource === "rings" ? ringModeCoins : coinModeActualCoins;
-          const rateConditionText =
-            "เงื่อนไข: แหวน " +
-            formatNum(baseRings) +
-            " วง = " +
-            formatNum(baseCoins) +
-            " เหรียญ";
-
-          if (hasRoundRule) {
-            const roundStr = formatDecimal(summaryRounds);
-            const ringPerRoundStr = formatNum(ringsPerRound);
-            latestSummaryText =
-              "เวล " +
-              lvText +
-              " , จำนวนรอบที่วน\n" +
-              roundStr +
-              " รอบ (" +
-              ringPerRoundStr +
-              " วง/รอบ) , เหรียญที่ได้รวม " +
-              formatNum(summaryCoins) +
-              " เหรียญ\n" +
-              "(" +
-              rateConditionText +
-              ")";
-            latestDetailText =
-              "📊 สรุปคำนวณเหรียญ by BB\n" +
-              "• เลเวล: " +
-              lvText +
-              "\n" +
-              "• เงื่อนไขรอบ: " +
-              ringPerRoundStr +
-              " วง/รอบ\n" +
-              "• จำนวนรอบที่วน: " +
-              roundStr +
-              " รอบ\n" +
-              "• จำนวนแหวนที่ใช้: " +
-              formatNum(summaryRings) +
-              " วง\n" +
-              "• เหรียญที่ได้รวม: " +
-              formatNum(summaryCoins) +
-              " เหรียญ\n" +
-              "(" +
-              rateConditionText +
-              ")";
-          } else {
-            latestSummaryText =
-              "เวล " +
-              lvText +
-              " , จำนวนรอบที่วน\n" +
-              "- รอบ (แหวน " +
-              formatNum(summaryRings) +
-              " วง) , เหรียญที่ได้รวม " +
-              formatNum(summaryCoins) +
-              " เหรียญ\n" +
-              "(" +
-              rateConditionText +
-              ")";
-            latestDetailText =
-              "📊 สรุปคำนวณเหรียญ by BB\n" +
-              "• เลเวล: " +
-              lvText +
-              "\n" +
-              "• จำนวนแหวนที่ใช้: " +
-              formatNum(summaryRings) +
-              " วง\n" +
-              "• เหรียญที่ได้รวม: " +
-              formatNum(summaryCoins) +
-              " เหรียญ\n" +
-              "(" +
-              rateConditionText +
-              ")";
-          }
-
-          document.getElementById("summaryPreview").textContent =
-            latestSummaryText;
-        };
-
-        window.syncRoundSizeFromMain = function () {
-          const val = Math.max(
-            0,
-            parseInt(document.getElementById("roundSizeInput").value, 10) || 0,
-          );
-          config.ringsPerRound = val;
-          saveConfigToStorage(config);
-          updateRateDisplay();
-          window.recalculateAll();
-        };
-
-        window.toggleSettingsPanel = function () {
-          document.getElementById("settingsPanel").classList.toggle("open");
-        };
-
-        window.saveRateSettings = function () {
-          const newRings = parseInt(
-            document.getElementById("cfgRings").value,
-            10,
-          );
-          const newCoins = parseInt(
-            document.getElementById("cfgCoins").value,
-            10,
-          );
-          const newRoundSize = Math.max(
-            0,
-            parseInt(document.getElementById("cfgRoundSize").value, 10) || 0,
-          );
-
-          if (!newRings || newRings <= 0 || !newCoins || newCoins <= 0) {
-            showToast("⚠️ กรุณากรอกจำนวนแหวนและเหรียญพื้นฐานให้มากกว่า 0");
-            return;
-          }
-
-          config = {
-            baseRings: newRings,
-            baseCoins: newCoins,
-            ringsPerRound: newRoundSize,
-          };
-          saveConfigToStorage(config);
-          updateRateDisplay();
-          window.recalculateAll();
-          document.getElementById("settingsPanel").classList.remove("open");
-          showToast("💾 บันทึกการตั้งค่าเรียบร้อยแล้ว!");
-        };
-
-        window.resetRateSettings = function () {
-          config = Object.assign({}, DEFAULT_CONFIG);
-          saveConfigToStorage(config);
-          updateRateDisplay();
-          window.recalculateAll();
-          showToast("↺ รีเซ็ตกลับเป็นค่าเริ่มต้น (แหวน 10 วง = 8,244 เหรียญ)");
-        };
-
-        function fallbackCopy(text, callback) {
-          const textArea = document.createElement("textarea");
-          textArea.value = text;
-          textArea.style.position = "fixed";
-          textArea.style.left = "-9999px";
-          document.body.appendChild(textArea);
-          textArea.focus();
-          textArea.select();
-          try {
-            document.execCommand("copy");
-            if (callback) callback();
-          } catch (err) {
-            showToast("❌ ไม่สามารถคัดลอกอัตโนมัติได้ กรุณากดคัดลอกด้วยตนเอง");
-          }
-          document.body.removeChild(textArea);
-        }
-
-        function copyTextToClipboard(text, btnId, originalLabel) {
-          if (!text) return;
-          const btnElement = document.getElementById(btnId);
-
-          function onSuccess() {
-            showToast("✅ คัดลอกลงคลิปบอร์ดเรียบร้อยแล้ว!");
-            if (btnElement) {
-              btnElement.textContent = "✅ คัดลอกแล้ว!";
-              setTimeout(function () {
-                btnElement.textContent = originalLabel;
-              }, 1500);
-            }
-          }
-
-          if (navigator.clipboard && window.isSecureContext) {
-            navigator.clipboard
-              .writeText(text)
-              .then(onSuccess)
-              .catch(function () {
-                fallbackCopy(text, onSuccess);
-              });
-          } else {
-            fallbackCopy(text, onSuccess);
-          }
-        }
-
-        window.handleCopySummary = function () {
-          copyTextToClipboard(
-            latestSummaryText,
-            "copySummaryBtn",
-            "📋 คัดลอกข้อความสรุป (Copy)",
-          );
-        };
-
-        window.handleCopyDetails = function () {
-          copyTextToClipboard(
-            latestDetailText,
-            "copyDetailBtn",
-            "📄 คัดลอกรายละเอียดเงื่อนไข",
-          );
-        };
-
-        window.handleCopyRules = function () {
-          const rulesEl = document.getElementById("rulesPreview");
-          const rulesText = rulesEl ? rulesEl.textContent.trim() : "";
-          copyTextToClipboard(
-            rulesText,
-            "copyRulesBtn",
-            "📋 คัดลอกกฎก่อนวนเหรียญ (Copy)",
-          );
-        };
-
-        // เริ่มต้นทำงานทันที
-        updateRateDisplay();
-        window.recalculateAll();
-      })();
-    </script>
-  </body>
+  <div id="toast" class="toast" role="status" aria-live="polite">
+    <span id="toastIcon" class="toast-icon">✓</span>
+    <span id="toastMessage">คัดลอกแล้ว</span>
+  </div>
+</body>
 </html>
